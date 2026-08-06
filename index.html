@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>JLCampos AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.0/dist/purify.min.js"></script>
+<style>
+:root{--bg:#06060a;--card:#0c0c12;--elev:#14141c;--inp:#181820;--gold:#d4af37;--gold2:#f0d060;--gold3:#a8841e;--glow:rgba(212,175,55,.45);--text:#f4f4f7;--mut:#9a9aaa;--dim:#5c5c6e;--bd:rgba(212,175,55,.32);--bd2:rgba(212,175,55,.6);--ok:#22c55e;--err:#ef4444;--r:16px;--font:Inter,system-ui,sans-serif;--disp:Orbitron,sans-serif;--ease:cubic-bezier(.4,0,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+.app,.auth{display:none;flex-direction:column;height:100%;max-width:480px;margin:0 auto;position:relative;overflow:hidden}
+.app.show,.auth.show{display:flex}
+.app{background:radial-gradient(ellipse 100% 45% at 50% -10%,rgba(212,175,55,.12),transparent 55%),radial-gradient(ellipse 60% 30% at 80% 100%,rgba(212,175,55,.04),transparent),var(--bg)}
+.auth{padding:24px 22px;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(212,175,55,.14),transparent),var(--bg);overflow-y:auto}
+.auth-logo{text-align:center;margin:16px 0 24px}
+.auth-logo .mark{width:92px;height:92px;border-radius:50%;border:2.5px solid var(--gold);margin:0 auto 14px;overflow:hidden;box-shadow:0 0 48px var(--glow),0 0 0 4px rgba(212,175,55,.08)}
+.auth-logo .mark video{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.auth-logo h1{font-family:var(--disp);font-size:24px;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.5px}
+.auth-logo p{font-size:12px;color:var(--mut);margin-top:4px;letter-spacing:.4px}
+.auth-tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--card);border-radius:14px;padding:4px;border:1px solid var(--bd);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.auth-tabs button{flex:1;padding:11px;border:none;border-radius:11px;background:transparent;color:var(--mut);font-weight:600;font-size:13px;font-family:var(--font);cursor:pointer;transition:.25s}
+.auth-tabs button.active{background:linear-gradient(135deg,var(--gold2),var(--gold),var(--gold3));color:#0a0a0a;box-shadow:0 4px 18px var(--glow)}
+.auth-form{display:none;flex-direction:column;gap:12px;animation:fadeUp .35s var(--ease)}
+.auth-form.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px;font-weight:600}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--inp);border:1px solid var(--bd);border-radius:12px;padding:13px 14px;color:var(--text);font-size:14px;font-family:var(--font);outline:none;transition:.2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--bd2);box-shadow:0 0 0 3px rgba(212,175,55,.14)}
+.fg textarea{min-height:72px;resize:vertical}
+.btn{padding:13px 16px;border-radius:14px;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;border:none;transition:.25s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--gold2),var(--gold),var(--gold3));color:#0a0a0a;box-shadow:0 4px 22px var(--glow)}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1px solid var(--bd);color:var(--mut)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2);background:rgba(212,175,55,.06)}
+.btn-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:var(--err)}
+.btn-icon{width:38px;height:38px;padding:0;border-radius:12px;background:var(--elev);border:1px solid var(--bd);color:var(--gold);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.btn-icon:hover{background:rgba(212,175,55,.14);border-color:var(--bd2);box-shadow:0 0 12px rgba(212,175,55,.2)}
+.btn-icon.danger{color:var(--err);border-color:rgba(239,68,68,.3)}
+.header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;z-index:10;flex-shrink:0}
+.logo-area{display:flex;align-items:center;gap:10px}
+.logo-mark{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;box-shadow:0 0 18px var(--glow);background:#0a0a0a}
+.logo-mark video{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+.logo-text strong{font-family:var(--disp);font-size:15px;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.3px}
+.logo-text span{font-size:10px;color:var(--mut);display:block;letter-spacing:.3px}
+.header-actions{display:flex;gap:6px}
+.greeting{padding:4px 18px 8px}
+.greeting h1{font-size:21px;font-weight:600}
+.greeting h1 .g{background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.greeting p{font-size:13px;color:var(--mut);margin-top:2px}
+.hero{display:flex;flex-direction:column;align-items:center;padding:0 16px 10px;flex-shrink:0}
+.robot-wrap{width:136px;height:136px;margin-bottom:6px;position:relative}
+.robot{width:136px;height:136px;border-radius:50%;border:2.5px solid var(--gold);overflow:hidden;background:#0a0a0a;box-shadow:0 0 42px var(--glow),0 0 0 5px rgba(212,175,55,.08),0 10px 28px rgba(0,0,0,.55);animation:float 4.5s ease-in-out infinite}
+.robot video{width:100%;height:100%;object-fit:cover;object-position:center 12%;pointer-events:none}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.tip{background:linear-gradient(145deg,rgba(212,175,55,.18),rgba(212,175,55,.06));border:1.5px solid var(--bd2);border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:12px;max-width:260px;text-align:center;margin-bottom:14px;box-shadow:0 4px 20px rgba(212,175,55,.12);position:relative}
+.tip::after{content:'';position:absolute;bottom:-7px;left:28px;width:12px;height:12px;background:rgba(212,175,55,.12);border-right:1.5px solid var(--bd2);border-bottom:1.5px solid var(--bd2);transform:rotate(45deg)}
+.tip strong{color:var(--gold2)}
+.chat-bar{width:100%;display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--bd);border-radius:28px;padding:5px 6px 5px 14px;box-shadow:0 4px 24px rgba(0,0,0,.4);transition:.25s}
+.chat-bar:focus-within{border-color:var(--bd2);box-shadow:0 0 24px var(--glow),0 4px 24px rgba(0,0,0,.4)}
+.chat-bar input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:14px;font-family:var(--font)}
+.chat-bar input::placeholder{color:var(--dim)}
+.chat-action{width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.chat-action.primary{background:linear-gradient(135deg,var(--gold2),var(--gold),var(--gold3));color:#0a0a0a;box-shadow:0 2px 12px var(--glow)}
+.scroll{flex:1;overflow-y:auto;padding:6px 16px 100px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.sl{font-size:11px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);margin:14px 0 10px;display:flex;align-items:center;gap:8px}
+.sl::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--bd),transparent)}
+.suggestions{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex-shrink:0;padding:9px 15px;background:var(--elev);border:1px solid var(--bd);border-radius:22px;font-size:12px;color:var(--mut);cursor:pointer;white-space:nowrap;transition:.25s}
+.chip:hover{border-color:var(--gold);color:var(--gold2);background:rgba(212,175,55,.08);box-shadow:0 0 14px rgba(212,175,55,.15)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:linear-gradient(165deg,var(--elev),var(--card));border:1px solid var(--bd);border-radius:14px;padding:14px;transition:.25s;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.stat:hover{transform:translateY(-2px);border-color:var(--bd2);box-shadow:0 8px 24px rgba(212,175,55,.1),0 8px 24px rgba(0,0,0,.35)}
+.stat .l{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:19px;font-weight:600;color:var(--gold2);margin-top:3px}
+.stat .s{font-size:11px;color:var(--mut);margin-top:1px}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mod{background:linear-gradient(165deg,var(--elev),var(--card));border:1px solid var(--bd);border-radius:14px;padding:16px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;transition:.28s;position:relative;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.28)}
+.mod::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(212,175,55,.08),transparent 60%);opacity:0;transition:.28s}
+.mod:hover{border-color:var(--bd2);transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.4),0 0 20px rgba(212,175,55,.12)}
+.mod:hover::before{opacity:1}
+.mod .ic{width:42px;height:42px;border-radius:13px;background:rgba(212,175,55,.1);border:1px solid var(--bd);display:grid;place-items:center;font-size:18px;transition:.25s}
+.mod:hover .ic{background:rgba(212,175,55,.18);border-color:var(--bd2);box-shadow:0 0 14px rgba(212,175,55,.2)}
+.mod .nm{font-size:11px;font-weight:500;text-align:center;color:var(--text)}
+.bnav{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,#07070b 60%,rgba(7,7,11,.94));border-top:1px solid var(--bd);padding:10px 6px 18px;display:flex;justify-content:space-around;z-index:20;backdrop-filter:blur(20px)}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--dim);cursor:pointer;padding:4px 6px;border-radius:12px;min-width:54px;transition:.2s}
+.ni.active{color:var(--gold)}
+.ni.active .ni-ic{background:rgba(212,175,55,.18);border-color:var(--bd2);box-shadow:0 0 16px var(--glow)}
+.ni-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;border:1px solid transparent;transition:.2s}
+.ni-l{font-size:10px;font-weight:500}
+.screen{display:none;flex-direction:column;height:100%;position:absolute;inset:0;background:var(--bg);z-index:30;overflow:hidden}
+.screen.active{display:flex;animation:slideIn .28s var(--ease)}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+.sh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bd);flex-shrink:0;background:linear-gradient(180deg,rgba(212,175,55,.04),transparent)}
+.sh h2{font-size:16px;font-weight:600;flex:1;letter-spacing:.2px}
+.sb{flex:1;overflow-y:auto;padding:14px 16px 30px;scrollbar-width:thin;scrollbar-color:var(--gold3) transparent}
+.panel{background:linear-gradient(165deg,var(--elev),var(--card));border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 4px 22px rgba(0,0,0,.28)}
+.pt{font-size:12px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.fc{background:linear-gradient(165deg,var(--elev),var(--card));border:1px solid var(--bd);border-radius:14px;padding:14px;box-shadow:0 2px 14px rgba(0,0,0,.22)}
+.fc .t{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.fc .a{font-size:18px;font-weight:600}
+.fc .a.ok{color:var(--ok)}.fc .a.er{color:var(--err)}.fc .a.g{color:var(--gold2)}
+.ilist{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--elev);border:1px solid var(--bd);border-radius:13px;padding:12px;animation:fadeUp .3s var(--ease);box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.item .ic{width:38px;height:38px;border-radius:11px;background:rgba(212,175,55,.1);border:1px solid var(--bd);display:grid;place-items:center;flex-shrink:0;font-size:14px}
+.item .info{flex:1;min-width:0}
+.item .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{font-size:11px;color:var(--dim)}
+.item .val{font-size:13px;font-weight:600;flex-shrink:0}
+.item .val.in{color:var(--ok)}.item .val.out{color:var(--err)}
+.item .acts{display:flex;gap:4px;flex-shrink:0}
+.empty{text-align:center;padding:28px 16px;color:var(--mut);font-size:13px;border:1px dashed var(--bd);border-radius:var(--r);margin-bottom:12px;background:rgba(212,175,55,.02)}
+.empty strong{color:var(--gold2);display:block;margin-bottom:4px}
+.chart-wrap{position:relative;height:180px;margin:8px 0}
+.chat-messages{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;font-size:13.5px;line-height:1.45}
+.msg.ai{align-self:flex-start;background:var(--elev);border:1px solid var(--bd);border-bottom-left-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(212,175,55,.3),rgba(212,175,55,.1));border:1px solid var(--bd2);border-bottom-right-radius:4px}
+.msg .meta{font-size:10px;color:var(--dim);margin-top:5px}
+.msg.ai .content strong{color:var(--gold2)}
+.typing{align-self:flex-start;background:var(--elev);border:1px solid var(--bd);border-radius:16px;border-bottom-left-radius:4px;padding:12px 16px;display:flex;gap:5px}
+.typing span{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.chat-fixed{padding:10px 14px 18px;border-top:1px solid var(--bd);background:linear-gradient(180deg,transparent,var(--bg) 30%);flex-shrink:0}
+.ai-st{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--dim)}
+.ai-st .dot{width:6px;height:6px;border-radius:50%;background:var(--dim)}
+.ai-st.online .dot{background:var(--ok);box-shadow:0 0 6px rgba(34,197,94,.6)}
+.ai-st.online{color:var(--ok)}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(10px)}
+.modal-ov.show{display:flex}
+.modal{background:linear-gradient(180deg,#12121a,var(--card));border:1.5px solid var(--bd2);border-radius:20px 20px 0 0;padding:22px 18px 28px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;animation:modalUp .3s var(--ease);box-shadow:0 -8px 40px rgba(212,175,55,.1)}
+@keyframes modalUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:4px;color:var(--gold2)}
+.modal .sub{font-size:12px;color:var(--mut);margin-bottom:14px}
+.modal .tabs{display:flex;gap:6px;margin-bottom:14px}
+.modal .tab{flex:1;padding:9px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:.2s}
+.modal .tab.active{background:rgba(212,175,55,.16);border-color:var(--bd2);color:var(--gold2);box-shadow:0 0 12px rgba(212,175,55,.12)}
+.pp{display:none}.pp.active{display:block}
+.hint{font-size:11px;color:var(--dim);margin-top:8px}.hint a{color:var(--gold);text-decoration:none}
+.btn-row{display:flex;gap:10px;margin-top:16px}.btn-row .btn{flex:1}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--elev);border:1px solid var(--bd2);color:var(--text);padding:11px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:200;box-shadow:0 0 28px var(--glow);max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.splash{position:fixed;inset:0;background:var(--bg);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s,visibility .5s}
+.splash.hide{opacity:0;visibility:hidden}
+.splash .lb{width:100px;height:100px;border-radius:50%;border:2.5px solid var(--gold);overflow:hidden;box-shadow:0 0 48px var(--glow),0 0 0 5px rgba(212,175,55,.08);animation:pulse 2s ease-in-out infinite}
+.splash .lb video{width:100%;height:100%;object-fit:cover;object-position:center 15%}
+@keyframes pulse{0%,100%{box-shadow:0 0 36px var(--glow),0 0 0 5px rgba(212,175,55,.08)}50%{box-shadow:0 0 56px rgba(212,175,55,.55),0 0 0 5px rgba(212,175,55,.12)}}
+.splash h1{font-family:var(--disp);font-size:28px;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.5px}
+.splash p{font-size:12px;color:var(--mut);letter-spacing:1.2px}
+.loader{width:120px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.loader-bar{height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:load 1.2s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.check-done{text-decoration:line-through;opacity:.5}
+.badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:10px;font-weight:600;background:rgba(212,175,55,.15);color:var(--gold2);border:1px solid rgba(212,175,55,.25)}
+/* Profile card — estilo premium dourado (inspirado no design de referência) */
+.profile-card{background:linear-gradient(165deg,#12121a 0%,#0a0a10 100%);border:1.5px solid var(--bd2);border-radius:18px;padding:20px 16px 22px;box-shadow:0 0 0 1px rgba(212,175,55,.1),0 0 36px rgba(212,175,55,.14),0 14px 44px rgba(0,0,0,.55);margin-bottom:16px;position:relative;overflow:hidden}
+.profile-card::before{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(212,175,55,.12),transparent)}
+.profile-card .pc-title{font-family:var(--disp);font-size:13px;letter-spacing:1.4px;text-align:center;color:var(--gold2);margin-bottom:18px;text-transform:uppercase}
+.prof-avatar-ring{width:104px;height:104px;border-radius:50%;margin:0 auto 12px;padding:3px;background:linear-gradient(145deg,var(--gold2),var(--gold),var(--gold3));box-shadow:0 0 32px var(--glow);position:relative}
+.prof-avatar-ring .inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#0a0a0a;border:2px solid #0a0a0a}
+.prof-avatar-ring img,.prof-avatar-ring video{width:100%;height:100%;object-fit:cover;display:block}
+.btn-photo{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:24px;background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(212,175,55,.08));border:1.5px solid var(--bd2);color:var(--gold2);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:.25s;box-shadow:0 0 18px rgba(212,175,55,.18)}
+.btn-photo:hover{background:linear-gradient(135deg,rgba(212,175,55,.32),rgba(212,175,55,.14));transform:translateY(-1px);box-shadow:0 0 24px rgba(212,175,55,.25)}
+.btn-photo-sm{padding:8px 12px;border-radius:20px;font-size:11px}
+.orient-box{background:rgba(212,175,55,.07);border:1px solid var(--bd);border-radius:12px;padding:11px 13px;font-size:11px;color:var(--mut);line-height:1.5;margin:14px 0 6px;text-align:left}
+.orient-box strong{color:var(--gold2);display:block;margin-bottom:4px;font-size:11px}
+.profile-card .fg label{color:var(--gold);font-size:10px;letter-spacing:.8px}
+.profile-card .fg input,.profile-card .fg select{background:rgba(0,0,0,.4);border:1px solid var(--bd);border-radius:10px}
+.profile-card .fg input:focus,.profile-card .fg select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.16)}
+.btn-row-prof{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.btn-row-prof .btn{flex:1;min-width:90px;border-radius:12px;font-size:13px;padding:12px 10px}
+.btn-save-gold{background:linear-gradient(135deg,var(--gold2),var(--gold),var(--gold3));color:#0a0a0a;border:none;box-shadow:0 4px 20px var(--glow);font-weight:700}
+.btn-save-gold:hover{filter:brightness(1.08)}
+.btn-cancel-g{background:transparent;border:1px solid var(--bd);color:var(--mut)}
+.btn-cancel-g:hover{border-color:var(--gold);color:var(--gold2)}
+.btn-excluir{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#f87171}
+.screen#screen-profile .sb{background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(212,175,55,.08),transparent),var(--bg);padding-bottom:40px}
+@media(min-width:500px){.app,.auth{border-left:1px solid var(--bd);border-right:1px solid var(--bd);box-shadow:0 0 80px rgba(0,0,0,.75)}.modal{border-radius:20px;margin-bottom:40px}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash">
+  <div class="lb"><video src="assets/robot_circle.mp4" poster="assets/robot_poster.png" autoplay muted loop playsinline></video></div>
+  <h1>JLCampos AI</h1><p>SEU ASSISTENTE INTELIGENTE</p>
+  <div class="loader"><div class="loader-bar"></div></div>
+</div>
+<div class="auth" id="authScreen">
+  <div class="auth-logo">
+    <div class="mark"><video src="assets/robot_circle.mp4" poster="assets/robot_poster.png" autoplay muted loop playsinline></video></div>
+    <h1>JLCampos AI</h1><p>Crie sua conta para começar</p>
+  </div>
+  <div class="auth-tabs">
+    <button class="active" id="tabReg" onclick="switchAuth('reg')">Criar conta</button>
+    <button id="tabLog" onclick="switchAuth('log')">Entrar</button>
+  </div>
+  <form class="auth-form active" id="formReg" onsubmit="return doReg(event)">
+    <div class="fg"><label>Nome completo</label><input id="regName" required placeholder="Seu nome"/></div>
+    <div class="fg"><label>E-mail</label><input id="regEmail" type="email" required placeholder="voce@email.com"/></div>
+    <div class="fg"><label>Senha</label><input id="regPass" type="password" required minlength="4" placeholder="Mín. 4 caracteres"/></div>
+    <div class="fg"><label>Objetivo</label><select id="regGoal"><option>Hipertrofia</option><option>Emagrecer</option><option>Saúde</option><option>Performance</option><option>Produtividade</option><option>Finanças</option></select></div>
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Criar minha conta</button>
+  </form>
+  <form class="auth-form" id="formLog" onsubmit="return doLog(event)">
+    <div class="fg"><label>E-mail</label><input id="logEmail" type="email" required placeholder="voce@email.com"/></div>
+    <div class="fg"><label>Senha</label><input id="logPass" type="password" required placeholder="Sua senha"/></div>
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Entrar</button>
+  </form>
+</div>
+<div class="app" id="app">
+  <header class="header">
+    <div class="logo-area">
+      <div class="logo-mark"><video src="assets/robot_circle.mp4" poster="assets/robot_poster.png" autoplay muted loop playsinline></video></div>
+      <div class="logo-text"><strong>JLCampos AI</strong><span>Assistente Inteligente</span></div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="openApi()" title="IA">⚙️</button>
+      <button class="btn-icon" onclick="openScreen('profile')" title="Perfil">👤</button>
+    </div>
+  </header>
+  <div class="greeting">
+    <h1 id="greet">Olá, <span class="g">Usuário</span></h1>
+    <p id="greetSub">Como posso ajudar?</p>
+  </div>
+  <div class="hero">
+    <div class="robot-wrap"><div class="robot"><video id="robotVideo" src="assets/robot_jlc.mp4" poster="assets/robot_jlc_poster.png" autoplay muted loop playsinline></video></div></div>
+    <div class="tip" id="tip"><strong>Dica do Robô:</strong> Foque na consistência!</div>
+    <div class="chat-bar">
+      <input id="homeInput" placeholder="Converse com a IA..." autocomplete="off"/>
+      <button class="chat-action primary" onclick="sendHome()">➤</button>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="suggestions">
+      <button class="chip" onclick="askAI('Quanto gastei este mês?')">💰 Gastos</button>
+      <button class="chip" onclick="askAI('Monte meu treino')">🏋️ Treino</button>
+      <button class="chip" onclick="askAI('Monte uma dieta')">🥗 Dieta</button>
+      <button class="chip" onclick="askAI('Crie um checklist')">✅ Checklist</button>
+    </div>
+    <div class="sl">Resumo</div>
+    <div class="stats">
+      <div class="stat"><div class="l">Saldo</div><div class="v" id="homeSaldo">R$ 0</div><div class="s">Receitas − Despesas</div></div>
+      <div class="stat"><div class="l">Pendentes</div><div class="v" id="homePend">0</div><div class="s">Checklist abertos</div></div>
+    </div>
+    <div class="sl">Módulos</div>
+    <div class="mods">
+      <button class="mod" onclick="openScreen('finance')"><div class="ic">💰</div><span class="nm">Finanças</span></button>
+      <button class="mod" onclick="openScreen('checklist')"><div class="ic">✅</div><span class="nm">Check-list</span></button>
+      <button class="mod" onclick="openScreen('nutrition')"><div class="ic">🥗</div><span class="nm">Nutrição</span></button>
+      <button class="mod" onclick="openScreen('gym')"><div class="ic">🏋️</div><span class="nm">Academia</span></button>
+      <button class="mod" onclick="openScreen('health')"><div class="ic">❤️</div><span class="nm">Saúde</span></button>
+      <button class="mod" onclick="openScreen('languages')"><div class="ic">🗣️</div><span class="nm">Idiomas</span></button>
+      <button class="mod" onclick="openScreen('studies')"><div class="ic">📚</div><span class="nm">Estudos</span></button>
+      <button class="mod" onclick="openScreen('docs')"><div class="ic">📄</div><span class="nm">Docs</span></button>
+      <button class="mod" onclick="openScreen('business')"><div class="ic">🏢</div><span class="nm">Empresa</span></button>
+      <button class="mod" onclick="openScreen('recipes')"><div class="ic">🍳</div><span class="nm">Receitas</span></button>
+      <button class="mod" onclick="openScreen('travel')"><div class="ic">✈️</div><span class="nm">Viagens</span></button>
+      <button class="mod" onclick="openScreen('chat')"><div class="ic">💬</div><span class="nm">Chat IA</span></button>
+    </div>
+  </div>
+  <nav class="bnav">
+    <button class="ni active" data-nav="home" onclick="goHome()"><div class="ni-ic">🏠</div><span class="ni-l">Home</span></button>
+    <button class="ni" data-nav="finance" onclick="openScreen('finance')"><div class="ni-ic">💰</div><span class="ni-l">Finanças</span></button>
+    <button class="ni" data-nav="gym" onclick="openScreen('gym')"><div class="ni-ic">🏋️</div><span class="ni-l">Treinos</span></button>
+    <button class="ni" data-nav="nutrition" onclick="openScreen('nutrition')"><div class="ni-ic">🥗</div><span class="ni-l">Nutrição</span></button>
+    <button class="ni" data-nav="profile" onclick="openScreen('profile')"><div class="ni-ic">👤</div><span class="ni-l">Conta</span></button>
+  </nav>
+</div>
+
+<div class="screen" id="screen-finance">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Finanças</h2><button class="btn-icon" onclick="openTx()">＋</button></div>
+  <div class="sb">
+    <div class="fg2">
+      <div class="fc"><div class="t">Receitas</div><div class="a ok" id="finRec">R$ 0</div></div>
+      <div class="fc"><div class="t">Despesas</div><div class="a er" id="finDes">R$ 0</div></div>
+      <div class="fc"><div class="t">Saldo</div><div class="a g" id="finSal">R$ 0</div></div>
+      <div class="fc"><div class="t">Itens</div><div class="a" id="finCnt">0</div></div>
+    </div>
+    <div class="panel"><div class="pt">Evolução</div><div class="chart-wrap"><canvas id="cFin"></canvas></div></div>
+    <div class="panel"><div class="pt">Categorias</div><div class="chart-wrap" style="height:160px"><canvas id="cCat"></canvas></div></div>
+    <div class="sl">Transações</div><div class="ilist" id="txList"></div>
+  </div>
+</div>
+<div class="screen" id="screen-checklist">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Check-list</h2><button class="btn-icon" onclick="openCheck()">＋</button></div>
+  <div class="sb"><div class="ilist" id="checkList"></div></div>
+</div>
+<div class="screen" id="screen-nutrition">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Nutrição</h2><button class="btn-icon" onclick="openMeal()">＋</button></div>
+  <div class="sb">
+    <div class="fg2">
+      <div class="fc"><div class="t">Calorias hoje</div><div class="a g" id="nutKcal">0</div></div>
+      <div class="fc"><div class="t">Refeições</div><div class="a" id="nutCnt">0</div></div>
+    </div>
+    <div class="panel"><div class="pt">Calorias (7 dias)</div><div class="chart-wrap"><canvas id="cNut"></canvas></div></div>
+    <div class="sl">Refeições</div><div class="ilist" id="mealList"></div>
+  </div>
+</div>
+<div class="screen" id="screen-gym">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Academia</h2><button class="btn-icon" onclick="openWorkout()">＋</button></div>
+  <div class="sb">
+    <div class="panel"><div class="pt">Treinos por dia</div><div class="chart-wrap"><canvas id="cGym"></canvas></div></div>
+    <div class="sl">Meus treinos</div><div class="ilist" id="workoutList"></div>
+  </div>
+</div>
+<div class="screen" id="screen-health">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Saúde</h2><button class="btn-icon" onclick="openHealth()">＋</button></div>
+  <div class="sb">
+    <div class="panel"><div class="pt">Evolução de peso</div><div class="chart-wrap"><canvas id="cHealth"></canvas></div></div>
+    <div class="fg2">
+      <div class="fc"><div class="t">Peso</div><div class="a g" id="hPeso">—</div></div>
+      <div class="fc"><div class="t">IMC</div><div class="a" id="hImc">—</div></div>
+    </div>
+    <div class="sl">Registros</div><div class="ilist" id="healthList"></div>
+  </div>
+</div>
+<div class="screen" id="screen-profile">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Perfil do Usuário</h2></div>
+  <div class="sb">
+    <div class="profile-card">
+      <div class="pc-title">Perfil do Usuário</div>
+      <div style="text-align:center">
+        <div class="prof-avatar-ring" id="profAvatarWrap" onclick="document.getElementById('photoInput').click()" title="Trocar foto" style="cursor:pointer">
+          <div class="inner">
+            <img id="profPhoto" alt="Foto de perfil" style="display:none"/>
+            <video id="profVideo" src="assets/robot_circle.mp4" poster="assets/robot_poster.png" autoplay muted loop playsinline style="object-position:center 15%"></video>
+          </div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="onPhotoSelect(event)"/>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:6px">
+          <button type="button" class="btn-photo" onclick="document.getElementById('photoInput').click()">📷 Trocar foto</button>
+          <button type="button" class="btn-photo btn-photo-sm" id="btnRemovePhoto" style="display:none" onclick="removePhoto()">🗑 Remover</button>
+        </div>
+        <div style="font-size:17px;font-weight:600;margin-top:8px;color:var(--text)" id="profName">—</div>
+        <div style="font-size:12px;color:var(--mut);margin-top:2px" id="profEmail">—</div>
+        <span class="badge" id="profGoal" style="margin-top:8px;display:inline-block">—</span>
+      </div>
+      <div class="orient-box"><strong>Orientação:</strong>Escolha uma foto nítida e de corpo inteiro para melhores resultados com a IA!</div>
+      <div class="fg" style="margin-top:14px;margin-bottom:12px"><label>Nome completo</label><input id="editName" placeholder="Seu nome"/></div>
+      <div class="fg" style="margin-bottom:12px"><label>Objetivo</label><select id="editGoal"><option>Hipertrofia</option><option>Emagrecer</option><option>Saúde</option><option>Performance</option><option>Produtividade</option><option>Finanças</option></select></div>
+      <div class="fg" style="margin-bottom:4px"><label>Altura (cm)</label><input id="editHeight" type="number" placeholder="178"/></div>
+      <div class="btn-row-prof">
+        <button class="btn btn-save-gold" onclick="saveProfile()">Salvar perfil</button>
+        <button class="btn btn-cancel-g" onclick="closeScreen()">Cancelar</button>
+        <button class="btn btn-excluir" onclick="deleteAccount()">Excluir</button>
+      </div>
+    </div>
+    <button class="btn btn-danger" style="width:100%;margin-top:4px;border-radius:12px" onclick="logout()">Sair da conta</button>
+  </div>
+</div>
+<div class="screen" id="screen-chat">
+  <div class="sh">
+    <button class="btn-icon" onclick="closeScreen()">←</button>
+    <div style="flex:1"><h2 style="font-size:15px">JLCampos AI</h2><div class="ai-st" id="aiStatus"><span class="dot"></span> <span id="aiStatusText">Modo local</span></div></div>
+    <button class="btn-icon" onclick="openApi()">⚙️</button>
+    <button class="btn-icon" onclick="clearChat()">🗑</button>
+  </div>
+  <div class="sb chat-messages" id="chatMessages"></div>
+  <div class="chat-fixed"><div class="chat-bar"><input id="chatInput" placeholder="Digite..."/><button class="chat-action primary" onclick="sendChat()">➤</button></div></div>
+</div>
+<div class="screen" id="screen-languages">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Idiomas</h2></div>
+  <div class="sb"><div class="mods">
+    <button class="mod" onclick="askAI('Praticar inglês')"><div class="ic">🇺🇸</div><span class="nm">Inglês</span></button>
+    <button class="mod" onclick="askAI('Praticar espanhol')"><div class="ic">🇪🇸</div><span class="nm">Espanhol</span></button>
+    <button class="mod" onclick="askAI('Praticar francês')"><div class="ic">🇫🇷</div><span class="nm">Francês</span></button>
+    <button class="mod" onclick="askAI('Praticar japonês')"><div class="ic">🇯🇵</div><span class="nm">Japonês</span></button>
+  </div></div>
+</div>
+<div class="screen" id="screen-studies">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Estudos</h2></div>
+  <div class="sb"><div class="mods">
+    <button class="mod" onclick="askAI('Crie flashcards')"><div class="ic">🃏</div><span class="nm">Flashcards</span></button>
+    <button class="mod" onclick="askAI('Resuma um conteúdo')"><div class="ic">📄</div><span class="nm">Resumos</span></button>
+    <button class="mod" onclick="askAI('Gere questões')"><div class="ic">❓</div><span class="nm">Questões</span></button>
+    <button class="mod" onclick="askAI('Aja como professora')"><div class="ic">👩‍🏫</div><span class="nm">IA Profa</span></button>
+  </div></div>
+</div>
+<div class="screen" id="screen-docs">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Documentos</h2></div>
+  <div class="sb"><p style="color:var(--mut);font-size:13px;margin-bottom:14px">Analise textos com a IA.</p>
+  <button class="btn btn-primary" style="width:100%" onclick="askAI('Analise um contrato')">Analisar com IA</button></div>
+</div>
+<div class="screen" id="screen-business">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Empresa</h2><button class="btn-icon" onclick="openBiz()">＋</button></div>
+  <div class="sb"><div class="ilist" id="bizList"></div></div>
+</div>
+<div class="screen" id="screen-recipes">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Receitas</h2><button class="btn-icon" onclick="openRecipe()">＋</button></div>
+  <div class="sb"><button class="btn btn-primary" style="width:100%;margin-bottom:12px" onclick="askAI('Sugira receitas')">Buscar IA</button><div class="ilist" id="recipeList"></div></div>
+</div>
+<div class="screen" id="screen-travel">
+  <div class="sh"><button class="btn-icon" onclick="closeScreen()">←</button><h2>Viagens</h2><button class="btn-icon" onclick="openTravel()">＋</button></div>
+  <div class="sb"><button class="btn btn-primary" style="width:100%;margin-bottom:12px" onclick="askAI('Planeje uma viagem')">Planejar IA</button><div class="ilist" id="travelList"></div></div>
+</div>
+<div class="modal-ov" id="crudModal">
+  <div class="modal"><h3 id="crudTitle">Adicionar</h3><p class="sub" id="crudSub"></p><div id="crudFields"></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveCrud()">Salvar</button><button class="btn btn-ghost" onclick="closeCrud()">Cancelar</button></div>
+  <button class="btn btn-danger" id="crudDel" style="width:100%;margin-top:10px;display:none" onclick="delCrud()">Excluir</button></div>
+</div>
+<div class="modal-ov" id="apiModal">
+  <div class="modal"><h3>IA Online</h3><p class="sub">Chave só no navegador.</p>
+  <div class="tabs">
+    <button class="tab active" data-p="openai" onclick="swProv('openai')">OpenAI</button>
+    <button class="tab" data-p="gemini" onclick="swProv('gemini')">Gemini</button>
+    <button class="tab" data-p="groq" onclick="swProv('groq')">Groq</button>
+  </div>
+  <div class="pp active" id="p-openai"><div class="fg"><label>API Key</label><input type="password" id="kOai" placeholder="sk-..."/></div>
+    <div class="fg" style="margin-top:10px"><label>Modelo</label><select id="mOai"><option value="gpt-4o-mini">gpt-4o-mini</option><option value="gpt-4o">gpt-4o</option></select></div></div>
+  <div class="pp" id="p-gemini"><div class="fg"><label>API Key</label><input type="password" id="kGem" placeholder="AIza..."/></div>
+    <div class="fg" style="margin-top:10px"><label>Modelo</label><select id="mGem"><option value="gemini-2.0-flash">gemini-2.0-flash</option></select></div></div>
+  <div class="pp" id="p-groq"><div class="fg"><label>API Key</label><input type="password" id="kGroq" placeholder="gsk_..."/></div>
+    <div class="fg" style="margin-top:10px"><label>Modelo</label><select id="mGroq"><option value="llama-3.3-70b-versatile">Llama 3.3 70B</option><option value="llama-3.1-8b-instant">Llama 3.1 8B</option></select></div>
+    <p class="hint">Grátis: console.groq.com</p></div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="saveApi()">Salvar</button><button class="btn btn-ghost" onclick="closeApi()">Cancelar</button></div>
+  <button class="btn btn-danger" style="width:100%;margin-top:10px" onclick="clearApi()">Remover chave</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DBK='jlc_db_v2';
+function loadDB(){try{return JSON.parse(localStorage.getItem(DBK))||null}catch{return null}}
+function saveDB(d){localStorage.setItem(DBK,JSON.stringify(d))}
+function empty(){return{transactions:[],checklist:[],meals:[],workouts:[],health:[],business:[],recipes:[],travels:[]}}
+let DB=loadDB(),user=DB?.user||null,crud={type:null,id:null},_save=null;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function money(n){return'R$ '+(Number(n)||0).toLocaleString('pt-BR',{maximumFractionDigits:2})}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escA(s){return String(s||'').replace(/"/g,'&quot;')}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+function switchAuth(m){
+  document.getElementById('tabReg').classList.toggle('active',m==='reg');
+  document.getElementById('tabLog').classList.toggle('active',m==='log');
+  document.getElementById('formReg').classList.toggle('active',m==='reg');
+  document.getElementById('formLog').classList.toggle('active',m==='log');
+}
+function doReg(e){e.preventDefault();
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('regPass').value;
+  const goal=document.getElementById('regGoal').value;
+  if(!name||!email||pass.length<4){toast('Preencha todos os campos');return false}
+  const acc=JSON.parse(localStorage.getItem('jlc_accounts')||'{}');
+  if(acc[email]){toast('E-mail já cadastrado');switchAuth('log');return false}
+  acc[email]={pass,name,goal,height:''};localStorage.setItem('jlc_accounts',JSON.stringify(acc));
+  DB={user:{email,name,goal,height:''},data:empty()};saveDB(DB);user=DB.user;
+  toast('Conta criada! Bem-vindo(a), '+name);enterApp();return false}
+function doLog(e){e.preventDefault();
+  const email=document.getElementById('logEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('logPass').value;
+  const acc=JSON.parse(localStorage.getItem('jlc_accounts')||'{}');
+  if(!acc[email]||acc[email].pass!==pass){toast('E-mail ou senha incorretos');return false}
+  const s=loadDB();
+  if(s&&s.user?.email===email)DB=s;
+  else DB={user:{email,name:acc[email].name,goal:acc[email].goal,height:acc[email].height||''},data:empty()};
+  user=DB.user;saveDB(DB);toast('Olá, '+user.name+'!');enterApp();return false}
+function logout(){if(!confirm('Sair?'))return;user=null;document.getElementById('app').classList.remove('show');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('authScreen').classList.add('show');toast('Você saiu')}
+function deleteAccount(){if(!confirm('Excluir conta e TODOS os dados?'))return;
+  const acc=JSON.parse(localStorage.getItem('jlc_accounts')||'{}');if(user)delete acc[user.email];
+  localStorage.setItem('jlc_accounts',JSON.stringify(acc));localStorage.removeItem(DBK);DB=null;user=null;
+  document.getElementById('app').classList.remove('show');document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('authScreen').classList.add('show');toast('Conta excluída')}
+function enterApp(){document.getElementById('authScreen').classList.remove('show');document.getElementById('app').classList.add('show');updateGreet();refreshHome();updAI()}
+const motivacoes=[
+  'Hoje é um ótimo dia para evoluir. Comece agora!',
+  'Disciplina supera motivação. Um passo de cada vez.',
+  'Seu futuro eu agradece cada esforço de hoje.',
+  'Consistência > intensidade. Mantenha o ritmo!',
+  'Você é mais forte do que imagina. Confie no processo.',
+  'Pequenas vitórias diárias geram grandes resultados.',
+  'Não espere o momento perfeito — crie-o.',
+  'Treine a mente tanto quanto o corpo.',
+  'Progresso, não perfeição. Continue em frente!',
+  'A única forma de falhar é parar de tentar.',
+  'Foque no que você controla: esforço e atitude.',
+  'Descanso também faz parte do crescimento.',
+  'Sua dedicação de hoje é o resultado de amanhã.',
+  'Acredite no processo. Resultados vêm com o tempo.',
+  'Cada dia é uma nova chance de ser melhor.'
+];
+function getDailyMotivation(){
+  const d=new Date();
+  const idx=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%motivacoes.length;
+  return motivacoes[idx];
+}
+function updateGreet(){
+  const h=new Date().getHours();let g='Bom dia';if(h>=12&&h<18)g='Boa tarde';else if(h>=18||h<5)g='Boa noite';
+  const n=user?.name?.split(' ')[0]||'Usuário';
+  document.getElementById('greet').innerHTML=g+', <span class="g">'+n+'</span>';
+  document.getElementById('greetSub').textContent=getDailyMotivation();
+}
+
+function openScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id)?.classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.querySelector('.ni[data-nav="'+id+'"]')?.classList.add('active');
+  if(id==='finance')rFin();if(id==='checklist')rCheck();if(id==='nutrition')rNut();
+  if(id==='gym')rGym();if(id==='health')rHealth();if(id==='profile')rProf();
+  if(id==='business')rBiz();if(id==='recipes')rRec();if(id==='travel')rTrav();
+  if(id==='chat'){updAI();if(!document.getElementById('chatMessages').children.length)appendMsg('Olá! Sou o **JLCampos AI**. 💪\n\n**Mensagem do dia:** '+getDailyMotivation()+'\n\nComo posso ajudar você hoje?','ai')}}
+function closeScreen(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.querySelector('.ni[data-nav="home"]')?.classList.add('active');refreshHome()}
+function goHome(){closeScreen()}
+function refreshHome(){if(!DB)return;const txs=DB.data.transactions||[];
+  const r=txs.filter(t=>t.type==='receita').reduce((s,t)=>s+Number(t.value),0);
+  const d=txs.filter(t=>t.type==='despesa').reduce((s,t)=>s+Number(t.value),0);
+  document.getElementById('homeSaldo').textContent=money(r-d);
+  document.getElementById('homePend').textContent=(DB.data.checklist||[]).filter(c=>!c.done).length}
+
+function openCrud(title,html,onSave,showDel){
+  document.getElementById('crudTitle').textContent=title;document.getElementById('crudFields').innerHTML=html;
+  document.getElementById('crudDel').style.display=showDel?'block':'none';
+  document.getElementById('crudModal').classList.add('show');_save=onSave}
+function closeCrud(){document.getElementById('crudModal').classList.remove('show');_save=null}
+function saveCrud(){if(_save)_save()}
+function delCrud(){if(!crud.type||!crud.id||!confirm('Excluir?'))return;
+  DB.data[crud.type]=(DB.data[crud.type]||[]).filter(i=>i.id!==crud.id);saveDB(DB);closeCrud();toast('Excluído');
+  ({transactions:rFin,checklist:rCheck,meals:rNut,workouts:rGym,health:rHealth,business:rBiz,recipes:rRec,travels:rTrav})[crud.type]?.();refreshHome()}
+function qDel(key,id,fn){if(!confirm('Excluir?'))return;DB.data[key]=(DB.data[key]||[]).filter(i=>i.id!==id);saveDB(DB);fn();refreshHome();toast('Excluído')}
+
+/* FINANCE */
+let chFin,chCat;
+function rFin(){const txs=DB.data.transactions||[];
+  const r=txs.filter(t=>t.type==='receita').reduce((s,t)=>s+Number(t.value),0);
+  const d=txs.filter(t=>t.type==='despesa').reduce((s,t)=>s+Number(t.value),0);
+  document.getElementById('finRec').textContent=money(r);document.getElementById('finDes').textContent=money(d);
+  document.getElementById('finSal').textContent=money(r-d);document.getElementById('finCnt').textContent=txs.length;
+  const list=document.getElementById('txList');
+  if(!txs.length)list.innerHTML='<div class="empty"><strong>Nenhuma transação</strong>Toque em ＋</div>';
+  else list.innerHTML=[...txs].reverse().map(t=>`<div class="item"><div class="ic">${t.type==='receita'?'↑':'↓'}</div>
+    <div class="info"><div class="name">${esc(t.name)}</div><div class="meta">${esc(t.category)} · ${t.date||''}</div></div>
+    <div class="val ${t.type==='receita'?'in':'out'}">${t.type==='receita'?'+':'-'} ${money(t.value)}</div>
+    <div class="acts"><button class="btn-icon" onclick="editTx('${t.id}')">✏️</button>
+    <button class="btn-icon danger" onclick="qDel('transactions','${t.id}',rFin)">🗑</button></div></div>`).join('');
+  drawFin(txs)}
+function openTx(id){const it=id?(DB.data.transactions||[]).find(t=>t.id===id):null;crud={type:'transactions',id:it?.id||null};
+  const cats=['Moradia','Alimentação','Transporte','Saúde','Lazer','Salário','Freelance','Outros'];
+  openCrud(it?'Editar':'Nova transação',`
+    <div class="fg"><label>Tipo</label><select id="fType"><option value="despesa"${it?.type==='despesa'?' selected':''}>Despesa</option><option value="receita"${it?.type==='receita'?' selected':''}>Receita</option></select></div>
+    <div class="fg" style="margin-top:10px"><label>Descrição</label><input id="fName" value="${escA(it?.name||'')}" placeholder="Ex: Aluguel"/></div>
+    <div class="fg" style="margin-top:10px"><label>Valor</label><input id="fVal" type="number" step="0.01" value="${it?.value||''}"/></div>
+    <div class="fg" style="margin-top:10px"><label>Categoria</label><select id="fCat">${cats.map(c=>`<option${it?.category===c?' selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="fg" style="margin-top:10px"><label>Data</label><input id="fDate" type="date" value="${it?.date||today()}"/></div>`,()=>{
+    const name=document.getElementById('fName').value.trim(),val=Number(document.getElementById('fVal').value);
+    if(!name||!val){toast('Preencha descrição e valor');return}
+    const o={id:it?.id||uid(),type:document.getElementById('fType').value,name,value:val,category:document.getElementById('fCat').value,date:document.getElementById('fDate').value};
+    if(it){const i=DB.data.transactions.findIndex(t=>t.id===it.id);DB.data.transactions[i]=o}else DB.data.transactions.push(o);
+    saveDB(DB);closeCrud();rFin();refreshHome();toast('Salvo!')},!!it)}
+function editTx(id){openTx(id)}
+function drawFin(txs){
+  const months=[];const now=new Date();
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:d.toISOString().slice(0,7),l:d.toLocaleDateString('pt-BR',{month:'short'})})}
+  const bal=months.map(m=>{const mt=txs.filter(t=>(t.date||'').startsWith(m.k));
+    return mt.filter(t=>t.type==='receita').reduce((s,t)=>s+Number(t.value),0)-mt.filter(t=>t.type==='despesa').reduce((s,t)=>s+Number(t.value),0)});
+  if(chFin)chFin.destroy();
+  chFin=new Chart(document.getElementById('cFin'),{type:'line',data:{labels:months.map(m=>m.l),datasets:[{data:bal,borderColor:'#d4af37',backgroundColor:'rgba(212,175,55,.15)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#f0d060'}]},options:cOpts()});
+  const cats={};txs.filter(t=>t.type==='despesa').forEach(t=>{cats[t.category||'Outros']=(cats[t.category||'Outros']||0)+Number(t.value)});
+  const lbs=Object.keys(cats);if(chCat)chCat.destroy();
+  chCat=new Chart(document.getElementById('cCat'),{type:'doughnut',data:{labels:lbs.length?lbs:['Sem dados'],datasets:[{data:lbs.length?Object.values(cats):[1],backgroundColor:['#d4af37','#3b82f6','#22c55e','#ef4444','#a855f7','#f59e0b','#64748b'],borderWidth:0}]},
+    options:{...cOpts(),plugins:{legend:{position:'right',labels:{color:'#9a9aaa',boxWidth:10,font:{size:10}}}}}})}
+function cOpts(){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a5a6a',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#5a5a6a',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}}}}}
+
+/* CHECKLIST */
+function rCheck(){const items=DB.data.checklist||[];const list=document.getElementById('checkList');
+  if(!items.length){list.innerHTML='<div class="empty"><strong>Lista vazia</strong>Toque em ＋</div>';return}
+  list.innerHTML=items.map(c=>`<div class="item"><div class="ic" style="cursor:pointer" onclick="togCheck('${c.id}')">${c.done?'✓':'○'}</div>
+    <div class="info"><div class="name ${c.done?'check-done':''}">${esc(c.text)}</div><div class="meta">${c.done?'Concluído':'Pendente'}</div></div>
+    <div class="acts"><button class="btn-icon" onclick="editCheck('${c.id}')">✏️</button>
+    <button class="btn-icon danger" onclick="qDel('checklist','${c.id}',rCheck)">🗑</button></div></div>`).join('')}
+function togCheck(id){const c=DB.data.checklist.find(x=>x.id===id);if(c){c.done=!c.done;saveDB(DB);rCheck();refreshHome()}}
+function openCheck(id){const it=id?DB.data.checklist.find(c=>c.id===id):null;crud={type:'checklist',id:it?.id||null};
+  openCrud(it?'Editar':'Novo item',`<div class="fg"><label>Tarefa</label><input id="cText" value="${escA(it?.text||'')}" placeholder="O que fazer?"/></div>`,()=>{
+    const text=document.getElementById('cText').value.trim();if(!text){toast('Digite a tarefa');return}
+    if(it)it.text=text;else DB.data.checklist.push({id:uid(),text,done:false});
+    saveDB(DB);closeCrud();rCheck();refreshHome();toast('Salvo!')},!!it)}
+function editCheck(id){openCheck(id)}
+
+/* NUTRITION */
+let chNut;
+function rNut(){const meals=DB.data.meals||[];const td=meals.filter(m=>m.date===today());
+  document.getElementById('nutKcal').textContent=td.reduce((s,m)=>s+Number(m.kcal||0),0)+' kcal';
+  document.getElementById('nutCnt').textContent=td.length;
+  const list=document.getElementById('mealList');
+  if(!meals.length)list.innerHTML='<div class="empty"><strong>Nenhuma refeição</strong></div>';
+  else list.innerHTML=[...meals].reverse().map(m=>`<div class="item"><div class="ic">🍽️</div>
+    <div class="info"><div class="name">${esc(m.name)}</div><div class="meta">${m.date} · ${m.kcal||0} kcal</div></div>
+    <div class="acts"><button class="btn-icon" onclick="editMeal('${m.id}')">✏️</button>
+    <button class="btn-icon danger" onclick="qDel('meals','${m.id}',rNut)">🗑</button></div></div>`).join('');
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
+  const data=days.map(d=>meals.filter(m=>m.date===d).reduce((s,m)=>s+Number(m.kcal||0),0));
+  if(chNut)chNut.destroy();chNut=new Chart(document.getElementById('cNut'),{type:'bar',data:{labels:days.map(d=>d.slice(5)),datasets:[{data,backgroundColor:'rgba(212,175,55,.7)',borderRadius:6}]},options:cOpts()})}
+function openMeal(id){const it=id?DB.data.meals.find(m=>m.id===id):null;crud={type:'meals',id:it?.id||null};
+  openCrud(it?'Editar':'Nova refeição',`
+    <div class="fg"><label>Nome</label><input id="mName" value="${escA(it?.name||'')}"/></div>
+    <div class="fg" style="margin-top:10px"><label>Calorias</label><input id="mKcal" type="number" value="${it?.kcal||''}"/></div>
+    <div class="fg" style="margin-top:10px"><label>Data</label><input id="mDate" type="date" value="${it?.date||today()}"/></div>`,()=>{
+    const name=document.getElementById('mName').value.trim();if(!name){toast('Digite o nome');return}
+    const o={id:it?.id||uid(),name,kcal:Number(document.getElementById('mKcal').value)||0,date:document.getElementById('mDate').value};
+    if(it){const i=DB.data.meals.findIndex(x=>x.id===it.id);DB.data.meals[i]=o}else DB.data.meals.push(o);
+    saveDB(DB);closeCrud();rNut();toast('Salvo!')},!!it)}
+function editMeal(id){openMeal(id)}
+
+/* GYM */
+let chGym;
+function rGym(){const items=DB.data.workouts||[];const list=document.getElementById('workoutList');
+  if(!items.length)list.innerHTML='<div class="empty"><strong>Nenhum treino</strong></div>';
+  else list.innerHTML=[...items].reverse().map(w=>`<div class="item"><div class="ic">🏋️</div>
+    <div class="info"><div class="name">${esc(w.name)}</div><div class="meta">${w.date||''} · ${esc(w.notes||'')}</div></div>
+    <div class="acts"><button class="btn-icon" onclick="editWO('${w.id}')">✏️</button>
+    <button class="btn-icon danger" onclick="qDel('workouts','${w.id}',rGym)">🗑</button></div></div>`).join('');
+  const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],counts=[0,0,0,0,0,0,0];
+  items.forEach(w=>{if(w.date)counts[new Date(w.date+'T12:00:00').getDay()]++});
+  if(chGym)chGym.destroy();chGym=new Chart(document.getElementById('cGym'),{type:'bar',data:{labels:days,datasets:[{data:counts,backgroundColor:'rgba(212,175,55,.75)',borderRadius:6}]},options:cOpts()})}
+function openWorkout(id){const it=id?DB.data.workouts.find(w=>w.id===id):null;crud={type:'workouts',id:it?.id||null};
+  openCrud(it?'Editar':'Novo treino',`
+    <div class="fg"><label>Nome</label><input id="wName" value="${escA(it?.name||'')}" placeholder="Peito e tríceps"/></div>
+    <div class="fg" style="margin-top:10px"><label>Data</label><input id="wDate" type="date" value="${it?.date||today()}"/></div>
+    <div class="fg" style="margin-top:10px"><label>Notas</label><textarea id="wNotes">${escA(it?.notes||'')}</textarea></div>`,()=>{
+    const name=document.getElementById('wName').value.trim();if(!name){toast('Digite o nome');return}
+    const o={id:it?.id||uid(),name,date:document.getElementById('wDate').value,notes:document.getElementById('wNotes').value};
+    if(it){const i=DB.data.workouts.findIndex(x=>x.id===it.id);DB.data.workouts[i]=o}else DB.data.workouts.push(o);
+    saveDB(DB);closeCrud();rGym();toast('Salvo!')},!!it)}
+function editWO(id){openWorkout(id)}
+
+/* HEALTH */
+let chH;
+function rHealth(){const items=DB.data.health||[];const last=items.length?items[items.length-1]:null;
+  document.getElementById('hPeso').textContent=last?last.weight+' kg':'—';
+  const h=Number(user?.height);if(last&&h)document.getElementById('hImc').textContent=(last.weight/((h/100)**2)).toFixed(1);
+  else document.getElementById('hImc').textContent='—';
+  const list=document.getElementById('healthList');
+  if(!items.length)list.innerHTML='<div class="empty"><strong>Sem registros</strong></div>';
+  else list.innerHTML=[...items].reverse().map(h=>`<div class="item"><div class="ic">⚖️</div>
+    <div class="info"><div class="name">${h.weight} kg</div><div class="meta">${h.date}${h.notes?' · '+esc(h.notes):''}</div></div>
+    <div class="acts"><button class="btn-icon" onclick="editH('${h.id}')">✏️</button>
+    <button class="btn-icon danger" onclick="qDel('health','${h.id}',rHealth)">🗑</button></div></div>`).join('');
+  const sorted=[...items].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  if(chH)chH.destroy();chH=new Chart(document.getElementById('cHealth'),{type:'line',data:{labels:sorted.map(h=>(h.date||'').slice(5)),datasets:[{data:sorted.map(h=>h.weight),borderColor:'#d4af37',backgroundColor:'rgba(212,175,55,.12)',fill:true,tension:.3,pointRadius:4,pointBackgroundColor:'#f0d060'}]},options:cOpts()})}
+function openHealth(id){const it=id?DB.data.health.find(h=>h.id===id):null;crud={type:'health',id:it?.id||null};
+  openCrud(it?'Editar':'Novo registro',`
+    <div class="fg"><label>Peso (kg)</label><input id="hW" type="number" step="0.1" value="${it?.weight||''}"/></div>
+    <div class="fg" style="margin-top:10px"><label>Data</label><input id="hD" type="date" value="${it?.date||today()}"/></div>
+    <div class="fg" style="margin-top:10px"><label>Notas</label><input id="hN" value="${escA(it?.notes||'')}"/></div>`,()=>{
+    const weight=Number(document.getElementById('hW').value);if(!weight){toast('Informe o peso');return}
+    const o={id:it?.id||uid(),weight,date:document.getElementById('hD').value,notes:document.getElementById('hN').value};
+    if(it){const i=DB.data.health.findIndex(x=>x.id===it.id);DB.data.health[i]=o}else DB.data.health.push(o);
+    saveDB(DB);closeCrud();rHealth();toast('Salvo!')},!!it)}
+function editH(id){openHealth(id)}
+
+/* GENERIC modules */
+function itemRow(item,key,icon,fn){return`<div class="item"><div class="ic">${icon}</div>
+  <div class="info"><div class="name">${esc(item.name)}</div><div class="meta">${esc(item.notes||'')}</div></div>
+  <div class="acts"><button class="btn-icon" onclick="editGen('${key}','${item.id}')">✏️</button>
+  <button class="btn-icon danger" onclick="qDel('${key}','${item.id}',${fn})">🗑</button></div></div>`}
+function rBiz(){const items=DB.data.business||[];document.getElementById('bizList').innerHTML=items.length?items.map(b=>itemRow(b,'business','🏢','rBiz')).join(''):'<div class="empty"><strong>Nenhum registro</strong></div>'}
+function rRec(){const items=DB.data.recipes||[];document.getElementById('recipeList').innerHTML=items.length?items.map(r=>itemRow(r,'recipes','🍳','rRec')).join(''):'<div class="empty"><strong>Nenhuma receita</strong></div>'}
+function rTrav(){const items=DB.data.travels||[];document.getElementById('travelList').innerHTML=items.length?items.map(t=>itemRow(t,'travels','✈️','rTrav')).join(''):'<div class="empty"><strong>Nenhuma viagem</strong></div>'}
+function genModal(key,id,title,renderFn){const it=id?(DB.data[key]||[]).find(x=>x.id===id):null;crud={type:key,id:it?.id||null};
+  openCrud(it?'Editar':title,`<div class="fg"><label>Título</label><input id="gName" value="${escA(it?.name||'')}"/></div>
+    <div class="fg" style="margin-top:10px"><label>Detalhes</label><textarea id="gNotes">${escA(it?.notes||'')}</textarea></div>`,()=>{
+    const name=document.getElementById('gName').value.trim();if(!name){toast('Preencha o título');return}
+    const o={id:it?.id||uid(),name,notes:document.getElementById('gNotes').value};
+    if(it){const i=DB.data[key].findIndex(x=>x.id===it.id);DB.data[key][i]=o}else{if(!DB.data[key])DB.data[key]=[];DB.data[key].push(o)}
+    saveDB(DB);closeCrud();renderFn();toast('Salvo!')},!!it)}
+function openBiz(id){genModal('business',id,'Empresa',rBiz)}
+function openRecipe(id){genModal('recipes',id,'Receita',rRec)}
+function openTravel(id){genModal('travels',id,'Viagem',rTrav)}
+function editGen(key,id){if(key==='business')openBiz(id);if(key==='recipes')openRecipe(id);if(key==='travels')openTravel(id)}
+
+let pendingPhoto=null;
+function showProfAvatar(src){
+  const img=document.getElementById('profPhoto'),vid=document.getElementById('profVideo'),btn=document.getElementById('btnRemovePhoto');
+  if(src){img.src=src;img.style.display='block';vid.style.display='none';if(btn)btn.style.display='inline-flex'}
+  else{img.removeAttribute('src');img.style.display='none';vid.style.display='block';if(btn)btn.style.display='none'}
+}
+function onPhotoSelect(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(!f.type.startsWith('image/')){toast('Selecione uma imagem');e.target.value='';return}
+  if(f.size>2.5*1024*1024){toast('Imagem muito grande (máx. 2,5 MB)');e.target.value='';return}
+  const reader=new FileReader();
+  reader.onload=()=>{pendingPhoto=reader.result;showProfAvatar(pendingPhoto);toast('Foto selecionada. Clique em Salvar para confirmar.')};
+  reader.onerror=()=>{toast('Erro ao ler a imagem');e.target.value=''};
+  reader.readAsDataURL(f);
+}
+function removePhoto(){
+  pendingPhoto='';
+  showProfAvatar(null);
+  const inp=document.getElementById('photoInput');if(inp)inp.value='';
+  toast('Foto removida. Clique em Salvar para confirmar.');
+}
+function rProf(){
+  document.getElementById('profName').textContent=user.name;
+  document.getElementById('profEmail').textContent=user.email;
+  document.getElementById('profGoal').textContent=user.goal;
+  document.getElementById('editName').value=user.name;
+  document.getElementById('editGoal').value=user.goal;
+  document.getElementById('editHeight').value=user.height||'';
+  pendingPhoto=null;
+  const inp=document.getElementById('photoInput');if(inp)inp.value='';
+  showProfAvatar(user.photo||null);
+}
+function saveProfile(){
+  user.name=document.getElementById('editName').value.trim()||user.name;
+  user.goal=document.getElementById('editGoal').value;
+  user.height=document.getElementById('editHeight').value;
+  if(pendingPhoto!==null){user.photo=pendingPhoto||undefined;if(!user.photo)delete user.photo;pendingPhoto=null}
+  DB.user=user;saveDB(DB);
+  const acc=JSON.parse(localStorage.getItem('jlc_accounts')||'{}');
+  if(acc[user.email]){acc[user.email].name=user.name;acc[user.email].goal=user.goal;acc[user.email].height=user.height;localStorage.setItem('jlc_accounts',JSON.stringify(acc))}
+  updateGreet();rProf();toast('Perfil salvo!');
+}
+
+/* AI */
+const SYS='Você é o JLCampos AI. Responda em português do Brasil, de forma clara e prática.';
+let hist=[],gen=false;
+const cfg={provider:localStorage.getItem('jlc_provider')||'groq',
+  openai:{key:localStorage.getItem('jlc_key_openai')||'',model:localStorage.getItem('jlc_model_openai')||'gpt-4o-mini'},
+  gemini:{key:localStorage.getItem('jlc_key_gemini')||'',model:localStorage.getItem('jlc_model_gemini')||'gemini-2.0-flash'},
+  groq:{key:localStorage.getItem('jlc_key_groq')||'',model:localStorage.getItem('jlc_model_groq')||'llama-3.3-70b-versatile'}};
+function hasKey(){return!!(cfg[cfg.provider]?.key?.length>8)}
+function updAI(){const el=document.getElementById('aiStatus'),tx=document.getElementById('aiStatusText');if(!el)return;
+  if(hasKey()){el.classList.add('online');tx.textContent=({openai:'OpenAI',gemini:'Gemini',groq:'Groq'})[cfg.provider]+' online'}
+  else{el.classList.remove('online');tx.textContent='Modo local'}}
+function md(t){try{if(typeof marked!=='undefined'){marked.setOptions({breaks:true,gfm:true});let h=marked.parse(t);if(typeof DOMPurify!=='undefined')h=DOMPurify.sanitize(h);return h}}catch{}return esc(t).replace(/\n/g,'<br>').replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>')}
+function appendMsg(t,type){const box=document.getElementById('chatMessages');const d=document.createElement('div');d.className='msg '+type;
+  d.innerHTML=type==='ai'?'<div class="content">'+md(t)+'</div><div class="meta">Agora</div>':esc(t)+'<div class="meta">Agora</div>';box.appendChild(d);box.scrollTop=box.scrollHeight}
+function showTyping(){document.getElementById('typingIndicator')?.remove();const box=document.getElementById('chatMessages');const d=document.createElement('div');d.className='typing';d.id='typingIndicator';d.innerHTML='<span></span><span></span><span></span>';box.appendChild(d);box.scrollTop=box.scrollHeight}
+function removeTyping(){document.getElementById('typingIndicator')?.remove()}
+function clearChat(){hist=[];document.getElementById('chatMessages').innerHTML='';appendMsg('Conversa limpa. 💪\n\n**Mensagem do dia:** '+getDailyMotivation()+'\n\nComo posso ajudar?','ai')}
+function localReply(text){const t=text.toLowerCase();const txs=DB?.data?.transactions||[];
+  if(/gastei|gasto|finanç|saldo/.test(t)){const r=txs.filter(x=>x.type==='receita').reduce((s,x)=>s+Number(x.value),0);const d=txs.filter(x=>x.type==='despesa').reduce((s,x)=>s+Number(x.value),0);
+    return`**Resumo financeiro**\n\n• Receitas: ${money(r)}\n• Despesas: ${money(d)}\n• Saldo: ${money(r-d)}\n\n_Configure a IA online (⚙️)._`}
+  if(/treino|academia/.test(t))return'**Treino hipertrofia**\n\n1. Supino 4×10\n2. Remada 4×10\n3. Desenvolvimento 3×12\n4. Rosca 3×12\n5. Tríceps 3×12\n\n💪 _'+getDailyMotivation()+'_';
+  if(/dieta|nutri/.test(t))return'**Plano ~2800 kcal**\n\n• Café: ovos+aveia\n• Almoço: frango+arroz\n• Lanche: whey+fruta\n• Jantar: carne+batata doce\n\n💪 _'+getDailyMotivation()+'_';
+  if(/motiva|desanima|força|ânimo|desistir|cansad|preguiça/.test(t))return'**Mensagem motivacional**\n\n'+getDailyMotivation()+'\n\nLembre-se: o progresso não é linear, mas cada esforço conta. Estou aqui para te ajudar no caminho!';
+  return'Entendi! No modo local uso seus dados do app.\n\n**Motivação do dia:** '+getDailyMotivation()+'\n\nConfigure **Groq** (grátis) no ⚙️ para IA online.\n\nO que precisa?'}
+async function callAPI(msgs){
+  if(cfg.provider==='groq'){const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.groq.key},
+    body:JSON.stringify({model:cfg.groq.model,messages:[{role:'system',content:SYS},...msgs],temperature:.7,max_tokens:1200})});
+    if(!res.ok)throw new Error((await res.json().catch(()=>({}))).error?.message||'Erro Groq');return(await res.json()).choices?.[0]?.message?.content||''}
+  if(cfg.provider==='gemini'){const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${cfg.gemini.model}:generateContent?key=${encodeURIComponent(cfg.gemini.key)}`;
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents,generationConfig:{temperature:.7,maxOutputTokens:1200}})});
+    if(!res.ok)throw new Error((await res.json().catch(()=>({}))).error?.message||'Erro Gemini');return(await res.json()).candidates?.[0]?.content?.parts?.[0]?.text||''}
+  const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.openai.key},
+    body:JSON.stringify({model:cfg.openai.model,messages:[{role:'system',content:SYS},...msgs],temperature:.7,max_tokens:1200})});
+  if(!res.ok)throw new Error((await res.json().catch(()=>({}))).error?.message||'Erro OpenAI');return(await res.json()).choices?.[0]?.message?.content||''}
+async function processMsg(text){if(!text||gen)return;gen=true;showTyping();
+  try{let reply;if(hasKey()){hist.push({role:'user',content:text});if(hist.length>20)hist=hist.slice(-20);
+    reply=await callAPI(hist.map(m=>({role:m.role,content:m.content})));hist.push({role:'assistant',content:reply})}
+  else{await new Promise(r=>setTimeout(r,400));reply=localReply(text)}
+  removeTyping();appendMsg(reply,'ai')}catch(err){removeTyping();appendMsg('⚠️ '+err.message+'\n\n'+localReply(text),'ai')}finally{gen=false}}
+function askAI(t){openScreen('chat');appendMsg(t,'user');processMsg(t)}
+function sendChat(){const i=document.getElementById('chatInput');const t=i.value.trim();if(!t)return;i.value='';appendMsg(t,'user');processMsg(t)}
+function sendHome(){const i=document.getElementById('homeInput');const t=i.value.trim();if(!t)return;i.value='';askAI(t)}
+function openApi(){document.getElementById('kOai').value=cfg.openai.key;document.getElementById('mOai').value=cfg.openai.model;
+  document.getElementById('kGem').value=cfg.gemini.key;document.getElementById('mGem').value=cfg.gemini.model;
+  document.getElementById('kGroq').value=cfg.groq.key;document.getElementById('mGroq').value=cfg.groq.model;swProv(cfg.provider);
+  document.getElementById('apiModal').classList.add('show')}
+function closeApi(){document.getElementById('apiModal').classList.remove('show')}
+function swProv(n){cfg.provider=n;document.querySelectorAll('#apiModal .tab').forEach(t=>t.classList.toggle('active',t.dataset.p===n));
+  document.querySelectorAll('.pp').forEach(p=>p.classList.toggle('active',p.id==='p-'+n))}
+function saveApi(){cfg.openai.key=document.getElementById('kOai').value.trim();cfg.openai.model=document.getElementById('mOai').value;
+  cfg.gemini.key=document.getElementById('kGem').value.trim();cfg.gemini.model=document.getElementById('mGem').value;
+  cfg.groq.key=document.getElementById('kGroq').value.trim();cfg.groq.model=document.getElementById('mGroq').value;
+  localStorage.setItem('jlc_provider',cfg.provider);localStorage.setItem('jlc_key_openai',cfg.openai.key);localStorage.setItem('jlc_model_openai',cfg.openai.model);
+  localStorage.setItem('jlc_key_gemini',cfg.gemini.key);localStorage.setItem('jlc_model_gemini',cfg.gemini.model);
+  localStorage.setItem('jlc_key_groq',cfg.groq.key);localStorage.setItem('jlc_model_groq',cfg.groq.model);updAI();closeApi();toast(hasKey()?'IA online ✓':'Modo local')}
+function clearApi(){cfg.openai.key=cfg.gemini.key=cfg.groq.key='';['jlc_key_openai','jlc_key_gemini','jlc_key_groq'].forEach(k=>localStorage.removeItem(k));
+  document.getElementById('kOai').value='';document.getElementById('kGem').value='';document.getElementById('kGroq').value='';updAI();toast('Chaves removidas')}
+
+const tips=[
+  'Foque na consistência!',
+  'Registre seus gastos e evolua financeiramente.',
+  'Configure a IA no ⚙️ para respostas avançadas.',
+  'Pequenos hábitos, grandes resultados.',
+  'Treine com propósito, não só por treinar.',
+  'Hidrate-se e durma bem — recuperação importa.',
+  'Revise seus objetivos toda semana.',
+  'A disciplina de hoje constrói o sucesso de amanhã.',
+  'Não compare sua jornada com a de ninguém.',
+  'Celebre cada progresso, por menor que seja.'
+];
+let ti=0;
+function rotateTip(){
+  const e=document.getElementById('tip');
+  if(!e)return;
+  // Alterna entre dica rotativa e mensagem motivacional do dia
+  if(ti%3===0) e.innerHTML='<strong>Motivação do dia:</strong> '+getDailyMotivation();
+  else e.innerHTML='<strong>Dica do Robô:</strong> '+tips[ti%tips.length];
+  ti++;
+}
+rotateTip();
+setInterval(rotateTip,8000);
+document.getElementById('homeInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')sendHome()});
+document.getElementById('chatInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+document.getElementById('crudModal')?.addEventListener('click',e=>{if(e.target.id==='crudModal')closeCrud()});
+document.getElementById('apiModal')?.addEventListener('click',e=>{if(e.target.id==='apiModal')closeApi()});
+window.addEventListener('load',()=>{
+  document.querySelectorAll('video').forEach(v=>{v.muted=true;v.play().catch(()=>{})});
+  setTimeout(()=>{document.getElementById('splash').classList.add('hide');
+    if(user&&DB)enterApp();else document.getElementById('authScreen').classList.add('show')},1400)});
+</script>
+</body>
+</html>
